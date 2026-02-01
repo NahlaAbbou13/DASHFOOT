@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Gestion des Matchs</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet"> </head>
+
+    <style>
+        /* Styles spécifiques pour la page admin */
+        main { max-width: 800px; margin: auto; }
+        .admin-step { margin-bottom: 2rem; }
+        .admin-step h2 { border-bottom: 2px solid var(--border-color); padding-bottom: 0.5rem; }
+        select, input, button { font-size: 1rem; padding: 0.5rem; border-radius: 5px; border: 1px solid var(--border-color); }
+        #match-management-panel { display: none; /* Caché par défaut */ }
+        #add-goal-form { display: flex; gap: 1rem; align-items: flex-end; margin-top: 1rem; }
+        #goals-list { margin-top: 1rem; }
+        #finalize-score-button { background-color: var(--color-secondary); color: white; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Gestion des Résultats des Matchs</h1>
+
+        <div class="admin-step">
+            <h2>Étape 1: Sélectionner la Journée</h2>
+            <select id="journee-select">
+                <option selected disabled>Chargement...</option>
+            </select>
+        </div>
+
+        <div class="admin-step">
+            <h2>Étape 2: Sélectionner le Match</h2>
+            <select id="match-select" disabled>
+                <option>Veuillez choisir une journée</option>
+            </select>
+        </div>
+
+        <div id="match-management-panel" class="admin-step">
+            <h2>Étape 3: Gérer le Match</h2>
+        
+            <div id="match-details-info" class="card" style="margin-bottom: 1rem; padding: 1rem;">
+            </div>
+            
+            <h3>Buts enregistrés :</h3>
+            <div id="goals-list">
+            </div>
+        
+            <h3>Ajouter un but :</h3>
+            <form id="add-goal-form">
+                <div style="display:flex; flex-direction:column;">
+                    <label for="buteuse-select">Buteuse</label>
+                    <select id="buteuse-select" name="buteuse_id" required></select>
+                </div>
+                <div style="display:flex; flex-direction:column;">
+                    <label for="passeuse-select">Passeuse (Optionnel)</label>
+                    <select id="passeuse-select" name="passeuse_id"></select>
+                </div>
+                <div style="display:flex; flex-direction:column;">
+                    <label for="minute-input">Minute</label>
+                    <input type="number" id="minute-input" name="minute" min="1" max="120" required>
+                </div>
+                <button type="submit">Ajouter</button>
+            </form>
+        
+            <hr style="margin-top: 2rem;">
+        
+            <button id="finalize-score-button">Finaliser et Mettre à Jour le Score</button>            <p id="finalize-status"></p>
+        </div>
+        
+    </main>
+    <script src="js/admin_matchs.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Gestion des Feuilles de Match</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        main { max-width: 1100px; margin: auto; padding: 20px; }
+        .admin-match-row { display: flex; align-items: center; padding: 1rem; border-bottom: 1px solid var(--border-color); gap: 1rem; background: #fff; margin-bottom: 5px; border-radius: 8px; }
+        .match-details-admin { width: 120px; font-size: 0.9rem; color: var(--text-muted-color); flex-shrink: 0; }
+        .match-teams-admin { flex-grow: 1; display: flex; align-items: center; gap: 0.75rem; font-size: 1rem; font-weight: 600; }
+        .admin-logo { width: 25px; height: 25px; object-fit: contain; }
+        .team-name-admin { width: 150px; }
+        .team-name-admin.domicile { text-align: right; }
+        .team-name-admin.exterieur { text-align: left; }
+        .feuille-btn { background-color: #28a745; color: white; padding: 8px 15px; border-radius: 5px; border: none; cursor: pointer; font-weight: bold; }
+
+        /* Modal Score & Status */
+        .modal-header-score { background: rgba(0,0,0,0.05); padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid var(--border-color); }
+        .score-display { display: flex; justify-content: center; align-items: center; gap: 15px; }
+        .score-box { background: var(--color-accent); color: white; padding: 5px 20px; font-size: 2rem; font-family: 'Oswald'; border-radius: 5px; min-width: 50px; text-align: center; }
+        .score-separator { font-size: 2rem; font-weight: bold; }
+
+        /* Layout Feuille de match */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); overflow-y: auto; padding-top: 20px; }
+        .modal-content { background-color: var(--card-bg-color); margin: 20px auto; padding: 25px; border: 1px solid var(--border-color); width: 95%; max-width: 1100px; border-radius: 10px; position: relative; color: #333; }
+        .feuille-container { display: flex; gap: 20px; }
+        .team-section { flex: 1; background: #fff; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .team-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; border-bottom: 2px solid var(--color-accent); padding-bottom: 10px; }
+        
+        /* Grille des Joueuses (Correction des en-têtes) */
+        .players-list-grid { 
+            display: grid; 
+            grid-template-columns: 1.2fr 1.1fr 0.8fr 0.6fr 0.6fr; 
+            gap: 8px; 
+            font-size: 0.85rem; 
+            align-items: center; 
+            border-bottom: 1px solid #eee; 
+            padding: 8px 0; 
+        }
+        .header-grid { font-weight: bold; color: var(--text-muted-color); border-bottom: 2px solid #ddd; background: #f8f8f8; padding: 5px; }
+        
+        .add-player-quick { margin-left: auto; background: #007bff; color: white; border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; font-weight: bold; }
+        
+        /* Modals additionnels */
+        #quick-add-modal { display: none; position: fixed; z-index: 2000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); }
+        .quick-content { background: white; width: 300px; margin: 150px auto; padding: 20px; border-radius: 8px; color: #333; }
+        .quick-content input, .quick-content select { width: 100%; margin: 10px 0; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        .close-modal { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Gestion des Feuilles de Match</h1>
+        <div class="card">
+            <div id="match-list-container">
+                <p>Chargement des matchs en cours...</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="feuille-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="btn-close-main" onclick="closeMainModal()">&times;</span>
+            <h2 id="match-title-display">Feuille de Match Technique</h2>
+            
+            <div class="modal-header-score">
+                <div class="score-display">
+                    <span id="score-dom" class="score-box">0</span>
+                    <span class="score-separator">:</span>
+                    <span id="score-ext" class="score-box">0</span>
+                </div>
+                <p id="match-status-text" style="text-align:center; margin-top:10px; font-weight:bold; color: #666;"></p>
+            </div>
+
+            <form id="feuille-match-form">
+                <input type="hidden" id="match-id-input" name="match_id">
+                
+                <div class="feuille-container">
+                    <div class="team-section">
+                        <div class="team-header">
+                            <img id="dom-logo" src="" class="admin-logo">
+                            <h3 id="dom-name">Domicile</h3>
+                            <button type="button" class="add-player-quick" id="add-player-dom">+</button>
+                        </div>
+                        <div class="players-list-grid header-grid">
+                            <span>Joueuse</span>
+                            <span>Rôle</span>
+                            <span style="text-align:center;">In/Out</span>
+                            <span style="text-align:center;">Card</span>
+                            <span style="text-align:center;">Actions</span>
+                        </div>
+                        <div id="dom-players-list"></div>
+                    </div>
+
+                    <div class="team-section">
+                        <div class="team-header">
+                            <img id="ext-logo" src="" class="admin-logo">
+                            <h3 id="ext-name">Extérieur</h3>
+                            <button type="button" class="add-player-quick" id="add-player-ext">+</button>
+                        </div>
+                        <div class="players-list-grid header-grid">
+                            <span>Joueuse</span>
+                            <span>Rôle</span>
+                            <span style="text-align:center;">In/Out</span>
+                            <span style="text-align:center;">Card</span>
+                            <span style="text-align:center;">Actions</span>
+                        </div>
+                        <div id="ext-players-list"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; margin-top:20px; background-color:#28a745; color:white; padding:15px; border:none; border-radius:5px; font-weight:bold; cursor:pointer; font-size:1.1rem;">
+                    ENREGISTRER LA FEUILLE DE MATCH
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="quick-add-modal">
+        <div class="quick-content">
+            <h3>Nouvelle Joueuse</h3>
+            <input type="text" id="q-nom" placeholder="Nom">
+            <input type="text" id="q-prenom" placeholder="Prénom">
+            <select id="q-pos">
+                <option value="Gardienne">Gardienne</option>
+                <option value="Défenseure">Défenseure</option>
+                <option value="Milieu">Milieu</option>
+                <option value="Attaquante">Attaquante</option>
+            </select>
+            <button type="button" id="btn-save-player" style="width:100%; padding:10px; background:#007bff; color:white; border:none; border-radius:4px; cursor:pointer;">Ajouter au Club</button>
+            <button type="button" id="btn-close-quick" style="width:100%; margin-top:10px; background:none; border:none; cursor:pointer; color:red;">Annuler</button>
+        </div>
+    </div>
+
+    <script src="js/admin_feuille_match.js"></script>
+</body>
+</html>

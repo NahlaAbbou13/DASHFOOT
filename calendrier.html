@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Votre Titre de Page</title>
+    
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+        
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <div class="app-layout">
+            
+            <nav class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <img src="logo.png" alt="Logo Championnat" class="app-logo">
+                </div>
+                <div class="menu-item" id="sidebar-toggle">
+                    <a href="#">
+                        <i class="fa-solid fa-angles-right fa-fw"></i>
+                        <span class="menu-text">Réduire</span>
+                    </a>
+                </div>
+                <ul class="main-menu">
+                    <li class="menu-item">
+                        <a href="index.html">
+                            <i class="fa-solid fa-house fa-fw"></i> 
+                            <span class="menu-text">Accueil</span>
+                        </a>
+                    </li>
+                    <li class="menu-item active">
+                        <a href="calendrier.html">
+                            <i class="fa-solid fa-calendar-days fa-fw"></i> 
+                            <span class="menu-text">Calendrier</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="classement.html">
+                            <i class="fa-solid fa-list-ol fa-fw"></i> 
+                            <span class="menu-text">Classement</span>
+                        </a>
+                    </li>
+                    <li class="menu-item">
+                        <a href="equipes.html">
+                            <i class="fa-solid fa-shield-halved fa-fw"></i> 
+                            <span class="menu-text">Équipes</span>
+                        </a>
+                    </li>
+                </ul>
+                
+            </nav>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>CALENDRIER DES MATCHS</h2>
+
+            <div class="filters-container">
+                <div class="filter-group">
+                    <label for="journee-select">Choisir une journée :</label>
+                    <select id="journee-select">
+                        <option value="all">Toutes les journées</option>
+                        </select>
+                </div>
+                <div class="filter-group">
+                    <label for="equipe-select">Trier par équipe :</label>
+                    <select id="equipe-select">
+                        <option value="all">Toutes les équipes</option>
+                        </select>
+                </div>
+            </div>
+
+            <div id="download-container"></div>
+
+
+            <div id="calendrier-matchs-container">
+                <p>Veuillez sélectionner un filtre pour afficher les matchs.</p>
+            </div>
+        </section>
+
+        <section class="card team-list">
+            <h2>LES ÉQUIPES DU CHAMPIONNAT</h2>
+            <div id="all-teams-container">
+                <p>Chargement des équipes...</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/calendrier.js"></script>
+    <script src="js/main.js"></script> 
+</body>
+</html>
